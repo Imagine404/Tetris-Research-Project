@@ -1,0 +1,3 @@
+variant,eval_episodes,mean_pieces_placed,std_pieces_placed,mean_lines_cleared,std_lines_cleared,mean_game_score,std_game_score,mean_episode_reward,std_episode_reward,mean_mean_decision_ms,std_mean_decision_ms,placement_bonus,line_reward_schedule,game_over_penalty,safety_shaping_weight,gamma,learning_rate,model_seed
+linear_plus_survival,100,825.37,274.18813449892394,320.36,114.12208550495384,15331.0,5493.211355846414,399.1970000000059,145.62140945273515,8.83492074569876,0.7236777452814523,0.1,0|1|2|3|4,-10.0,0.0,0.99,0.001,456
+random_baseline,100,26.08,3.00226581101674,0.14,0.4694677837722201,5.6,18.778711350888802,-7.251999999999998,0.6574922052769904,0.0,0.0,,,,,,,

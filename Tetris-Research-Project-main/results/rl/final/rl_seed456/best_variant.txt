@@ -1,0 +1,4 @@
+best_variant=linear_plus_survival
+mean_lines_cleared=320.360000
+mean_game_score=15331.000000
+mean_pieces_placed=825.370000
