@@ -8,7 +8,7 @@
 
 
 import numpy as np
-
+ 
 
 # number of features
 num_features = 4
@@ -69,6 +69,13 @@ def max_height(heights):
             tallest = h
     return tallest
 
+# Right side of board feature 
+# Idea - we want to prioritize placing pieces on the left side of the board 
+# and keep one column on the right open so we can maximize pieces removed at once
+def right_column(heights):
+    pass
+
+
 # function that returns all of our features as a array.
 def board_features(board):
     heights = column_heights(board)
@@ -97,5 +104,6 @@ if __name__ == "__main__":
     #print(max_height(heights))
     #print(bumpiness(heights))
     #print(holes(board))
+    print(board)
     print(board_features(board))
 

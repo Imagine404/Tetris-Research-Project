@@ -16,7 +16,7 @@ python explore_env.py
 **Windows PowerShell:**
 
 python3.13 -m venv .venv
-source .venv/bin/activate  
+source .venv/bin/activate   
 pip install -r requirements.txt
 python explore_env.py  
 

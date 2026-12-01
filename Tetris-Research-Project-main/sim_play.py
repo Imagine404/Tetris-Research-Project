@@ -5,17 +5,19 @@ import numpy as np
 from tetris_sim import get_placements, PieceSequence, ROWS, COLS
 from features import board_features
 
+import genetic_algorithm as ga
+
 # Line Weights from Yiyuan Lee's (2013) Greedy Weights
 LINES_WEIGHT = 0.76
 # Yiyuan Lee's Weights for the same weights we are using execpt for Max height which we created
 WEIGHTS = np.array([-0.51, -0.36, -0.18, 0.0])
 
-def score(placement):
+def score(placement, weights=WEIGHTS):
     orient, x, new_board, lines = placement
-    total = LINES_WEIGHT * lines + WEIGHTS @ board_features(new_board)
+    total = LINES_WEIGHT * lines + weights @ board_features(new_board)
     return total
 
-def play_game(seed, max_pieces=10000, watch=False):
+def play_game(seed, max_pieces=10000, watch=False, weights=WEIGHTS):
     
     board = np.zeros((ROWS, COLS), dtype = int)
     seq = PieceSequence(seed)
@@ -27,9 +29,11 @@ def play_game(seed, max_pieces=10000, watch=False):
             break
 
         best = placements[0]
+        best_score = score(best, weights)
         for p in placements:
-            if score(p) > score(best):
-                best = p
+            s = score(p, weights)
+            if s > best_score:
+                best, best_score = p, s
 
         orient, x, board, lines = best
         total_lines += lines
@@ -43,7 +47,7 @@ def play_game(seed, max_pieces=10000, watch=False):
 
     return pieces, total_lines
 
-# board render because I want to watch it 
+# board render because I want to watch it
 
 def render(board):
     for r in range(ROWS):
@@ -52,14 +56,78 @@ def render(board):
             line += "#" if board[r,c] == 1 else 'x'
         print("|" + line + "|")
     print("+" + "-" * COLS + "*")
-
-
+'''
 if __name__ == "__main__":
-    play_game(0, max_pieces=10000, watch=True)
-    for seed in range(5):
+    pieces, lines = play_game(0, max_pieces=2000, watch=False)   # True
+    print(f"seed {0}: {pieces} pieces, {lines} lines, WEIGHTS={WEIGHTS}")
+
+    genetic = ga.genetic_algorithm()
+
+    # Step 1: mutate weights and track the top 5
+    for seed in range(50): #50000
+        genetic.mutate_weights(WEIGHTS)
         start = time.perf_counter()
         pieces, lines = play_game(seed)
         secs = time.perf_counter() - start
-        print(f"seed {seed}: {pieces} pieces, {lines} lines, {pieces / secs:.0f} pieces/sec")
+        print(f"seed {seed}: {pieces} pieces, {lines} lines, {pieces / secs:.0f} pieces/sec, WEIGHTS={WEIGHTS}")
 
+        genetic.queue_game_result(seed, pieces, WEIGHTS)
+        genetic.save_game_result(seed, pieces, WEIGHTS)
 
+    genetic.display()
+
+    # Step 2: build combinations of the top 20
+    weight_combinations = genetic.create_combinations_of_best_weights(max_combos=20)
+
+    # Step 3: test each combination
+    print(f"Run simulations with {len(weight_combinations)} combinations of the best weights")
+    for seed in range(len(weight_combinations)):
+        # Don't mutate weights, we are testing the combinations of well-performing weights.
+        combo = weight_combinations[seed]
+        start = time.perf_counter()
+        pieces, lines = play_game(seed, weights=combo)
+        secs = time.perf_counter() - start
+        print(f"seed {seed}: {pieces} pieces, {lines} lines, {pieces / secs:.0f} pieces/sec, WEIGHTS={combo}")
+
+        genetic.queue_game_result(seed, pieces, combo)
+        genetic.save_game_result(seed, pieces, combo)
+
+    genetic.display()
+    '''
+if __name__ == "__main__":
+    SEED = 0   # same piece sequence for every test = fair comparison
+    genetic = ga.genetic_algorithm()
+
+    pieces, lines = play_game(SEED, max_pieces=10000)
+    print(f"baseline: {pieces} pieces, {lines} lines, WEIGHTS={WEIGHTS}")
+    genetic.queue_game_result(0, pieces, WEIGHTS)
+    genetic.save_game_result(0, pieces, WEIGHTS)
+
+    # Step 1: mutate a copy of the baseline and track the top 5
+    for run in range(500):
+        trial = WEIGHTS.copy()
+        genetic.mutate_weights(trial)
+        start = time.perf_counter()
+        pieces, lines = play_game(SEED, weights=trial)
+        secs = time.perf_counter() - start
+        print(f"run {run}: {pieces} pieces, {lines} lines, {pieces / secs:.0f} pieces/sec, WEIGHTS={trial}")
+        genetic.queue_game_result(run, pieces, trial)
+        genetic.save_game_result(run, pieces, trial)
+
+    genetic.display()
+
+    # Step 2: build combinations of the top 5
+    weight_combinations = genetic.create_combinations_of_best_weights(max_combos=50)
+
+    # Step 3: test each combination
+    print(f"Run simulations with {len(weight_combinations)} combinations of the best weights")
+    for run in range(len(weight_combinations)):
+        combo = weight_combinations[run]
+        start = time.perf_counter()
+        pieces, lines = play_game(SEED, weights=combo)
+        secs = time.perf_counter() - start
+        print(f"combo {run}: {pieces} pieces, {lines} lines, {pieces / secs:.0f} pieces/sec, WEIGHTS={combo}")
+        genetic.queue_game_result(run, pieces, combo)
+        genetic.save_game_result(run, pieces, combo)
+
+    genetic.display()
