@@ -54,9 +54,10 @@ class EnvironmentTests(unittest.TestCase):
             env.reset(seed=0)
         obs, reward, terminated, truncated, info = env.step(("Iv", 9))
         self.assertEqual(info["lines_cleared"], 4)
+        self.assertEqual(info["score"], 1200)
         self.assertEqual(info["total_lines"], 4)
         self.assertFalse(obs["board"].any())
-        self.assertAlmostEqual(reward, 16.1)
+        self.assertAlmostEqual(reward, 30.1)
         self.assertFalse(terminated or truncated)
 
     def test_game_over_penalty_and_reset(self):
@@ -66,7 +67,7 @@ class EnvironmentTests(unittest.TestCase):
             _, reward, terminated, truncated, info = env.step(env.available_actions()[0])
         self.assertTrue(terminated)
         self.assertFalse(truncated)
-        self.assertAlmostEqual(reward, -9.9)
+        self.assertAlmostEqual(reward, -99.9)
         self.assertTrue(info["game_over"])
         with self.assertRaises(RuntimeError):
             env.step(("O", 5))
@@ -80,7 +81,7 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertTrue(first["terminated"])
         self.assertLess(first["pieces_placed"], 1000)
-        expected = first["pieces_placed"] * 0.1 - 10
+        expected = first["pieces_placed"] * 0.1 - 100
         self.assertGreaterEqual(first["total_reward"], round(expected, 6))
 
     def test_candidate_boards_are_copies(self):
@@ -92,7 +93,7 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(obs["board"].sum(), 4)
 
     def test_reward_configuration(self):
-        config = RewardConfig(placement=0, line_weight=2, game_over=-20)
+        config = RewardConfig(placement=0, line_weight=5, game_over=-20)
         self.assertEqual(config.calculate(2, False), 8)
         self.assertEqual(config.calculate(0, True), -20)
 

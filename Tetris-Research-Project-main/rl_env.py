@@ -3,19 +3,19 @@ from dataclasses import dataclass
 import numpy as np
 
 from features import board_features
-from tetris_sim import COLS, ROWS, PieceSequence, get_placements
+from tetris_sim import COLS, ROWS, LINES_SCORES, PieceSequence, get_placements
 
 
 @dataclass(frozen=True)
 class RewardConfig:
     placement: float = 0.1
     line_weight: float = 1.0
-    game_over: float = -10.0
+    game_over: float = -100
 
     def calculate(self, lines_cleared, terminated):
         return (
             self.placement
-            + self.line_weight * lines_cleared ** 2
+            + self.line_weight * LINES_SCORES[lines_cleared] / 40
             + (self.game_over if terminated else 0.0)
         )
 
@@ -37,6 +37,7 @@ class TetrisRLEnv:
         self._board = np.zeros((ROWS, COLS), dtype=int)
         self._pieces = 0
         self._lines = 0
+        self._score = 0
         self._episode_reward = 0.0
         self._finished = False
         self._candidates = get_placements(self._board, self._sequence.current)
@@ -60,6 +61,7 @@ class TetrisRLEnv:
         self._board = board.copy()
         self._pieces += 1
         self._lines += lines
+        self._score += LINES_SCORES[lines]
         self._sequence.advance()
         self._candidates = get_placements(self._board, self._sequence.current)
         terminated = not self._candidates
@@ -88,6 +90,7 @@ class TetrisRLEnv:
             "pieces_placed": self._pieces,
             "total_lines": self._lines,
             "lines_cleared": lines_cleared,
+            "score": self._score,
             "episode_reward": self._episode_reward,
             "game_over": terminated,
             "piece_limit_reached": truncated,
