@@ -7,6 +7,8 @@ import numpy as np
 from features import column_heights
 
 ROWS, COLS = 20, 10
+# NES level-0 points for clearing 0–4 lines at once.
+LINES_SCORES = [0, 40, 100, 300, 1200]
 
 
 # (dx,dy) cell offsets of each piece's pivot 

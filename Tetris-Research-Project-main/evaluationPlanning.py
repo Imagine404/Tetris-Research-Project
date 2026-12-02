@@ -3,15 +3,13 @@ import numpy as np
 from features import board_features
 from graphs.graphs import ExplicitGraphNode as graphNode
 from placementAStar import planPlacementInputs, getMoves, isMovePossible
-from tetris_sim import OFFSETS, fits, get_placements, COLS, ROWS, PieceSequence
+from tetris_sim import OFFSETS, fits, get_placements, COLS, ROWS, LINES_SCORES, PieceSequence
 import time
 from sim_play import render
 
 
 # order : aggregate height, holes, bumpiness, max height.
 WEIGHTS = np.array([-0.51, -0.36, -0.18, 0.0])
-LINES_WEIGHT = 0.76
-LINE_CLEAR_RATIOS = (0, 1, 2.5, 7.5, 30) # the score gets multiplied depending on how many lines cleared at once
 
 # The order here matches the hardcoded rotations in the button planner.
 ROTATION_NAMES = {
@@ -25,12 +23,12 @@ ROTATION_NAMES = {
 }
 
 # Uses the given features & weights 
-def scoreBoard(board, totalLines, weights, linesWeight):
+def scoreBoard(board, linePoints, weights):
     features = board_features(board)
     boardScore = 0.0
     for weight, feature in zip(weights, features):
         boardScore += weight * feature
-    return float(boardScore + linesWeight * totalLines)
+    return float(boardScore + linePoints)
 
 
 # get_placements gives us the column & orientation but leaves out the row.
@@ -47,19 +45,19 @@ def getTargetPose(board, piece, orient, x):
 
 
 # discovery function used to find neighbor nodes
-def discover(node, piece, weights, linesWeight):
+def discover(node, piece, weights):
     children = []
     # Try each place the current piece can land on this node's board.
     for orient, x, board, lines in get_placements(node.board, piece):
         child = graphNode(f"{node.key}/{orient},{x}", neighbors=[])
         child.board = board
-        child.totalLines = node.totalLines + lines
+        child.linePoints = node.linePoints + LINES_SCORES[lines]
         # Keep the move we can actually play, even when looking several pieces ahead.
         child.firstPlacement = node.firstPlacement
         if child.firstPlacement is None:
             child.firstPlacement = (orient, x)
 
-        child.score = scoreBoard(board, child.totalLines, weights, linesWeight)
+        child.score = scoreBoard(board, child.linePoints, weights)
         # A piece lock is one-way. Add the edge without creating a reverse link.
         node.addNewNeighbor([child, 1])
         children.append(child)
@@ -67,13 +65,13 @@ def discover(node, piece, weights, linesWeight):
     return children
 
 
-def planPlacement(board, currentPiece, nextPieces=(), weights=WEIGHTS, linesWeight=LINES_WEIGHT, beamWidth=20):
+def planPlacement(board, currentPiece, nextPieces=(), weights=WEIGHTS, beamWidth=20):
     # Pass only pieces the bot can see. With no preview this just scores the current piece.
     pieces = [currentPiece, *nextPieces]
 
     start = graphNode("start", neighbors=[])
     start.board = board
-    start.totalLines = 0
+    start.linePoints = 0
     start.firstPlacement = None
     frontier = [start]
     # Each layer of the search places one more piece.
@@ -82,7 +80,7 @@ def planPlacement(board, currentPiece, nextPieces=(), weights=WEIGHTS, linesWeig
 
         # Explore the next placements from every board we kept last time.
         for node in frontier:
-            children = discover(node, piece, weights, linesWeight)
+            children = discover(node, piece, weights)
             candidates.extend(children)
 
         # Keep the best boards to explore for the next piece.
@@ -129,7 +127,7 @@ def playAStarGame(seed=0, maxPieces=500, watch=True):
         candidates = []
         for orient, x, nextBoard, lines in get_placements(board, piece):
             pose = getTargetPose(board, piece, orient, x)
-            score = scoreBoard(nextBoard, lines, WEIGHTS, LINES_WEIGHT)
+            score = scoreBoard(nextBoard, LINES_SCORES[lines], WEIGHTS)
             candidates.append((pose, nextBoard, lines, score))
 
         # Try the lookahead choice first, then go by board score.
