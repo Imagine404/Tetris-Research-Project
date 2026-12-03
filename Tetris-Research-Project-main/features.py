@@ -5,13 +5,15 @@
 # Holes - empty cells that are filled above - Why? these areas cannot be accessed
 # Bumpiness - sum of difference in heights between neighbors - why? a bumpy playing field leaves less opportunity for clean solutions
 # Max Height - Tallest Column Why? this ends the game.
-
+# Right Column - height of the rightmost column. Why? keeping it empty leaves a well for an I piece to clear 4 rows (a Tetris)
 
 import numpy as np
-
+ 
 
 # number of features
-num_features = 4
+num_features = 5
+WELL_MIN_DEPTH = 2
+USE_WELL_BUMPINESS = False
 
 # function that returns the height of each column on the board
 def column_heights(board):
@@ -54,9 +56,23 @@ def holes(board):
     return count
 
 #  sum of difference in heights between neighbors
+'''
 def bumpiness(heights):
     bump = 0
     for i in range(len(heights) - 1):
+        difference = abs(heights[i] - heights[i +1])
+        bump += difference
+    return bump
+'''
+# ^ NEW BUMPINESS FUNCTION TO TAKE IN ACCOUNT THE FOCUS ON TETRISES
+
+def bumpiness(heights):
+    bump = 0
+    last = len(heights) - 2
+    for i in range(len(heights) -1):
+        is_well = heights[i] - heights[i +1] >= WELL_MIN_DEPTH
+        if USE_WELL_BUMPINESS and i == last and is_well:
+            continue
         difference = abs(heights[i] - heights[i +1])
         bump += difference
     return bump
@@ -69,6 +85,13 @@ def max_height(heights):
             tallest = h
     return tallest
 
+# Right side of board feature 
+# Idea - we want to prioritize placing pieces on the left side of the board 
+# and keep one column on the right open so we can maximize pieces removed at once
+def right_column(heights):
+    return heights[-1]
+
+
 # function that returns all of our features as a array.
 def board_features(board):
     heights = column_heights(board)
@@ -76,9 +99,8 @@ def board_features(board):
     m_height = max_height(heights)
     bump = bumpiness(heights)
     h = holes(board)
-    return np.array([agg_height, h, bump, m_height], dtype=np.float32)
-
-
+    right = right_column(heights)
+    return np.array([agg_height, h, bump, m_height, right], dtype=np.float32)
 
 
 
@@ -97,5 +119,21 @@ if __name__ == "__main__":
     #print(max_height(heights))
     #print(bumpiness(heights))
     #print(holes(board))
+    print(board)
     print(board_features(board))
+    # Bumpiness / right column tests
+    flat = np.zeros((20, 10), dtype=int)
+    flat[16:, :] = 1                  # all columns height 4
+    well = np.zeros((20, 10), dtype=int)
+    well[16:, :9] = 1                 # column 9 empty: depth 4 well
+    dip = np.zeros((20, 10), dtype=int)
+    dip[16:, :9] = 1
+    dip[17:, 9] = 1                   # column 9 one lower: not a well yet
+    up = np.zeros((20, 10), dtype=int)
+    up[17:, :9] = 1
+    up[14:, 9] = 1                    # column 9 sticks up
+
+    for name, b in [("flat", flat), ("well", well), ("dip", dip), ("up", up)]:
+        hts = column_heights(b)
+        print(name, "bumpiness:", bumpiness(hts), "right column:", right_column(hts))
 
