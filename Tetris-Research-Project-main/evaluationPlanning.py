@@ -3,13 +3,15 @@ import numpy as np
 from features import board_features
 from graphs.graphs import ExplicitGraphNode as graphNode
 from placementAStar import planPlacementInputs, getMoves, isMovePossible
-from tetris_sim import OFFSETS, fits, get_placements, COLS, ROWS, LINES_SCORES, PieceSequence
+from tetris_sim import OFFSETS, fits, get_placements, COLS, ROWS, PieceSequence
 import time
 from sim_play import render
 
 
 # order : aggregate height, holes, bumpiness, max height.
 WEIGHTS = np.array([-0.51, -0.36, -0.18, 0.0])
+# NES level-0 points for clearing 0–4 lines at once.
+LINES_SCORES = [0, 40, 100, 300, 1200]
 
 # The order here matches the hardcoded rotations in the button planner.
 ROTATION_NAMES = {
