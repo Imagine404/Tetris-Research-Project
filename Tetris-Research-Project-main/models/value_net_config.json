@@ -1,0 +1,38 @@
+{
+  "USE_WELL_BUMPINESS": true,
+  "EPISODES": 3000,
+  "MAX_PIECES": 2000,
+  "GAMMA": 0.99,
+  "LR": 0.001,
+  "BATCH_SIZE": 512,
+  "BUFFER_SIZE": 30000,
+  "TRAIN_EVERY": 4,
+  "EPS_START": 1.0,
+  "EPS_END": 0.01,
+  "EPS_DECAY": 500,
+  "TARGET_SYNC": 1000,
+  "EVAL_EVERY": 50,
+  "VAL_PIECES": 5000,
+  "val_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "hidden": 64,
+  "num_features": 5,
+  "reward": {
+    "placement": 0.1,
+    "line_weight": 1.0,
+    "game_over": -100
+  },
+  "best_val_score": 107534.0,
+  "best_episode": 2700,
+  "torch_seed": 0
+}

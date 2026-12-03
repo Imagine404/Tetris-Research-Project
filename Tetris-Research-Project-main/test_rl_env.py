@@ -93,8 +93,8 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(obs["board"].sum(), 4)
 
     def test_reward_configuration(self):
-        config = RewardConfig(placement=0, line_weight=5, game_over=-20)
-        self.assertEqual(config.calculate(2, False), 8)
+        config = RewardConfig(placement=0, line_weight=2, game_over=-20)
+        self.assertEqual(config.calculate(2, False), 5)
         self.assertEqual(config.calculate(0, True), -20)
 
     def test_reset_required_and_positive_limit(self):

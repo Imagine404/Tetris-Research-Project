@@ -1,0 +1,28 @@
+{
+  "weights": [
+    -0.6,
+    -0.34,
+    -0.18,
+    0.0,
+    0.0
+  ],
+  "features": [
+    "agg_height",
+    "holes",
+    "bumpiness",
+    "max_height",
+    "right_column"
+  ],
+  "use_well": false,
+  "fitness": 52908.0,
+  "settings": {
+    "generations": 15,
+    "top_k": 5,
+    "num_combos": 15,
+    "num_mutants": 10,
+    "fitness_seeds": 5,
+    "fitness_pieces": 5000,
+    "rng_seed": 0,
+    "right_column_locked": true
+  }
+}

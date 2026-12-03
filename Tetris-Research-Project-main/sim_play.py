@@ -12,11 +12,11 @@ LINES_WEIGHT = 0.76/1200 # adding is score we need to change these weights
 # Yiyuan Lee's Weights for the same weights we are using execpt for Max height which we created
 #WEIGHTS = np.array([-0.51, -0.36, -0.18, 0.0])
 # GENES
-WEIGHTS = np.array([-0.51, -0.73, -0.25, -0.08])
+WEIGHTS = np.array([-0.51, -0.73, -0.25, -0.08, 0.0])
 
 def score(placement, weights=WEIGHTS):
     orient, x, new_board, lines = placement
-    total = LINES_SCORES[lines] / 40 + weights @ board_features(new_board)
+    total = LINES_WEIGHT * LINES_SCORES[lines] + weights @ board_features(new_board)
     return total
 
 def play_game(seed, max_pieces=10000, watch=False, weights=WEIGHTS):

@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 from features import board_features, num_features
 
-FEATURE_SCALE = np.array([200.0, 200.0, 180.0, 20.0], dtype = np.float32)
+FEATURE_SCALE = np.array([200.0, 200.0, 180.0, 20.0, 20.0], dtype = np.float32)
 
 def scaled_features(board):
     # scaled board features
