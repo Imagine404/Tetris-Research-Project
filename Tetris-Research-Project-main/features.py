@@ -92,6 +92,48 @@ def right_column(heights):
     return heights[-1]
 
 
+# Count the rows a vertical I could complete in the rightmost column.
+def tetrisReadyRows(board):
+    heights = column_heights(board)
+    rightColumnHeight = heights[-1]
+    numRows = board.shape[0]
+
+    # The bottom of the I piece lands just above the right column's stack.
+    bottomRow = numRows - rightColumnHeight - 1
+    topRow = max(0, bottomRow - 3)
+
+    readyRows = 0
+    for row in range(topRow, bottomRow + 1):
+        cellsLeftOfWell = board[row, :-1]
+        if np.all(cellsLeftOfWell == 1):
+            readyRows += 1
+
+    return readyRows
+
+
+# Measure how far the right column sits below its neighbor. - upgraded version of right_column
+def rightWellDepth(heights):
+    rightColumnHeight = heights[-1]
+    neighborHeight = heights[-2]
+    wellDepth = neighborHeight - rightColumnHeight
+
+    if wellDepth <= 0:
+        return 0
+
+    # A vertical I piece fills up to four cells.
+    return min(wellDepth, 4)
+
+
+# Count how many rows the tallest column extends above the safe height
+# if too far above safe height, should stop waiting for I and work to reduce height 
+def upperStackHeight(heights, safeHeight=12):
+    tallestColumnHeight = max_height(heights)
+    if tallestColumnHeight <= safeHeight:
+        return 0
+    
+    return tallestColumnHeight - safeHeight
+
+
 # function that returns all of our features as a array.
 def board_features(board):
     heights = column_heights(board)
