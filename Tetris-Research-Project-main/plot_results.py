@@ -18,12 +18,18 @@ WITHOUT, WITH = BLUE, ORANGE
 
 # Methods in display order: (label, agents without the well, agents with the well).
 # Kate's three RL models are pooled into one "without well" group.
+# METHODS = [
+#     ("Greedy\n(Lee)", ["greedy_lee"], ["greedy_lee_well"]),
+#     ("Greedy\n(GA)", ["greedy_ga"], ["greedy_ga_well"]),
+#     ("RL", ["rl_kate_s123", "rl_kate_s456", "rl_kate_s789"], ["rl_well"]),
+#     ("Search\n(Felix)", ["search_ga"], ["search_ga_well"]),
+#     ("Hybrid\n(search + RL)", ["hybrid_kate"], ["hybrid_well"]),
+# ]
 METHODS = [
-    ("Greedy\n(Lee)", ["greedy_lee"], ["greedy_lee_well"]),
-    ("Greedy\n(GA)", ["greedy_ga"], ["greedy_ga_well"]),
+    ("Feature baseline", ["greedy_lee"], ["greedy_lee_well"]),
+    ("Genetic heuristic", ["greedy_ga"], ["greedy_ga_well"]),
     ("RL", ["rl_kate_s123", "rl_kate_s456", "rl_kate_s789"], ["rl_well"]),
-    ("Search\n(Felix)", ["search_ga"], ["search_ga_well"]),
-    ("Hybrid\n(search + RL)", ["hybrid_kate"], ["hybrid_well"]),
+    ("Search-based agent", ["search_ga"], ["search_ga_well"]),
 ]
 
 plt.rcParams.update({
@@ -110,11 +116,11 @@ def well_comparison(rows):
         ax.set_title(title, loc="left", color=TEXT, fontsize=11)
         ax.set_xticks(range(len(groups)))
         ax.set_xticklabels([g[0] for g in groups], fontsize=9)
-    axes[0].legend(handles=[Patch(color=WITHOUT, label="without well (4 features)"),
-                            Patch(color=WITH, label="with well (5 features + well-aware bumpiness)")],
+    axes[0].legend(handles=[Patch(color=WITHOUT, label="Four-feature representation"),
+                            Patch(color=WITH, label="Well-aware representation")],
                    frameon=False, loc="upper left", bbox_to_anchor=(0, 1.32), ncol=2)
     n = len({r["seed"] for r in rows})
-    fig.suptitle(f"Without vs with the well, {n} held-out test seeds "
+    fig.suptitle(f"Comparison of four-feature and well-aware representations, {n} held-out test seeds "
                  f"(bars = mean, lines = ±1 SD, dots = individual games)",
                  x=0.01, ha="left", color=TEXT, fontsize=12, y=1.0)
     fig.tight_layout()
@@ -140,7 +146,7 @@ def distributions(rows):
         ax.set_xticks(range(len(groups)))
         ax.set_xticklabels([g[0] for g in groups], fontsize=8.5)
         ax.set_title(title, loc="left", color=TEXT)
-    axes[0].legend(handles=[Patch(color=WITHOUT, label="without well"), Patch(color=WITH, label="with well")],
+    axes[0].legend(handles=[Patch(color=WITHOUT, label="Four-feature representation"), Patch(color=WITH, label="Well-aware representation")],
                    frameon=False, loc="upper left")
     fig.suptitle("Distribution of results across test games (box = middle 50%, line = median)",
                  x=0.01, ha="left", color=TEXT, fontsize=12)
@@ -163,7 +169,7 @@ def rl_seeds(rows):
         ax.set_xticks(range(len(seeds)))
         ax.set_xticklabels([f"model seed {s}" for s in seeds], fontsize=9)
         ax.set_title(title, loc="left", color=TEXT)
-    fig.suptitle("Kate's RL agent (without well): mean ± 1 SD for each model seed",
+    fig.suptitle("Four-feature reinforcement-learning agent: mean ± 1 SD for each model seed",
                  x=0.01, ha="left", color=TEXT, fontsize=12)
     fig.tight_layout()
     save(fig, "rl_seeds.png")
@@ -185,7 +191,7 @@ def reward_variants(rows):
         ax.set_xticks(range(len(found)))
         ax.set_xticklabels([v.replace("_", "\n") for v in found], fontsize=8.5)
         ax.set_title(title, loc="left", color=TEXT)
-    fig.suptitle("Kate's five reward variants (pilot models, all model seeds pooled)",
+    fig.suptitle("Comparison of five reward-function variants",
                  x=0.01, ha="left", color=TEXT, fontsize=12)
     fig.tight_layout()
     save(fig, "reward_variants.png")
@@ -208,7 +214,7 @@ def ga_progress():
                 for g in gens]
         ax.plot(gens, best, color=BLUE, linewidth=2, marker="o", markersize=5, label="best")
         ax.plot(gens, mean, color=ORANGE, linewidth=2, marker="o", markersize=5, label="population mean")
-        ax.set_title("Without well" if tag == "nowell" else "With well-aware bumpiness",
+        ax.set_title("Without the well feature" if tag == "nowell" else "With the well-aware representation",
                      loc="left", color=TEXT)
         ax.set_xlabel("Generation")
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
@@ -243,7 +249,7 @@ def rl_training():
         if val:
             ax.plot([e for e, _ in val], [v for _, v in val], color=BLUE, linewidth=2,
                     marker="o", markersize=4, label="validation (no exploration)")
-        ax.set_title("Our RL agent (with well)", loc="left", color=TEXT)
+        ax.set_title("Well-aware RL agent", loc="left", color=TEXT)
         ax.set_xlabel("Training episode")
         ax.set_ylabel("Pieces placed (50-episode average)")
         ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2)
@@ -254,7 +260,8 @@ def rl_training():
             seed = Path(path).stem.replace("training_seed", "")
             ax.plot(range(1, len(rows) + 1), moving_average([float(r["pieces_placed"]) for r in rows]),
                     color=color, linewidth=2, label=f"model seed {seed}")
-        ax.set_title("Kate's RL agent (without well), three model seeds", loc="left", color=TEXT)
+        ax.set_title("Four-feature RL agent, three model seeds",
+                     loc="left", color=TEXT)
         ax.set_xlabel("Training episode")
         ax.set_ylabel("Pieces placed (50-episode average)")
         ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
